@@ -318,7 +318,7 @@ class DOMTextField
 						// var x = group.offsetX + scrollX - bounds.x;
 						// var y = group.offsetY + group.ascent + scrollY - bounds.y;
 						var x = group.offsetX + scrollX;
-						var y = group.offsetY + scrollY + 3;
+						var y = group.offsetY + scrollY -1;
 
 						text += "left: " + x + "px; top: " + y + "px; vertical-align: top; position: absolute;\">";
 

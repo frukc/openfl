@@ -1359,15 +1359,31 @@ class FileReference extends EventDispatcher
 		}
 		__uploadFileBytes(request, uploadDataFieldName, fileBytes);
 		#elseif (js && html5)
-		var file = __inputControl.files[0];
-		var reader = new FileReader();
-		reader.onload = function(evt)
+		// Check if data is already loaded (e.g., from FileReferenceList)
+		if (data != null)
 		{
-			var fileBytes = ByteArray.fromArrayBuffer(cast evt.target.result);
-			__uploadFileBytes(request, uploadDataFieldName, fileBytes);
+			// Data already loaded, use it directly
+			__uploadFileBytes(request, uploadDataFieldName, data);
 		}
-		reader.onerror = function(evt)
+		else if (__inputControl != null && __inputControl.files != null && __inputControl.files.length > 0)
 		{
+			// Data not loaded yet, read from input control
+			var file = __inputControl.files[0];
+			var reader = new FileReader();
+			reader.onload = function(evt)
+			{
+				var fileBytes = ByteArray.fromArrayBuffer(cast evt.target.result);
+				__uploadFileBytes(request, uploadDataFieldName, fileBytes);
+			}
+			reader.onerror = function(evt)
+			{
+				dispatchEvent(new IOErrorEvent(IOErrorEvent.IO_ERROR));
+			}
+			reader.readAsArrayBuffer(file);
+		}
+		else
+		{
+			// No data available, dispatch error
 			dispatchEvent(new IOErrorEvent(IOErrorEvent.IO_ERROR));
 		}
 		#else
